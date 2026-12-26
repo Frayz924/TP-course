@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Зарплаты сотрудников</title>
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 30px;
+    color: #222;
+  }
+  .card {
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 28px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 18px 0;
+    color: #1a3d6d;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  select, button {
+    font-size: 14px;
+    padding: 6px 12px;
+    border: 1px solid #b8c2cc;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+  }
+  button {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+  }
+  button:hover { background: #1665c4; }
+    button.secondary {
+    background: #eef2f6;
+    color: #222;
+    border: 1px solid #b8c2cc;
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e6ea;
+    text-align: left;
+  }
+  th {
+    background: #f0f4f8;
+    color: #1a3d6d;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+  #stats {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: #eef6ff;
+    border-left: 4px solid #1a73e8;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Список сотрудников</h1>
+
+  <  <div class="toolbar">
+    <select id="typeFilter" onchange="load()">
+      <option value="">Все</option>
+      <option value="0">Штатные</option>
+      <option value="1">Почасовые</option>
+      <option value="2">Контрактники</option>
+    </select>
+    <button onclick="load()">Загрузить</button>
+    <button class="secondary" onclick="stats()">Статистика</button>
+  </div>
+
+  <table id="tbl">
+    <thead><tr><th>ID</th><th>Имя</th><th>Тип</th><th>Зарплата</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <p id="stats">Нажмите «Загрузить» и «Статистика»</p>
+</div>
+
+<script>
+var API = "http://127.0.0.1:8000";
+
+function load() {
+  var t = document.getElementById("typeFilter").value;
+  var url = API + "/api/employees";
+  if (t !== "") { url = url + "?type=" + t; }
+
+  fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+    var tbody = document.querySelector("#tbl tbody");
+    tbody.innerHTML = "";
+    for (var i = 0; i < data.length; i++) {
+      var e = data[i];
+      tbody.innerHTML = tbody.innerHTML +
+        "<tr><td>" + e.id + "</td><td>" + e.name + "</td><td>" +
+        e.type + "</td><td>" + e.salary + "</td></tr>";
+    }
+  });
+}
+
+function stats() {
+  var t = document.getElementById("typeFilter").value;
+  var url = API + "/api/statistics";
+  if (t !== "") { url = url + "?type=" + t; }
+
+  fetch(url).then(function(r) { return r.json(); }).then(function(s) {
+    document.getElementById("stats").innerHTML =
+      "Сумма: " + s.sum +
+      " | Средняя: " + s.avg.toFixed(2) +
+      " | Медиана: " + s.median +
+      " | Max: " + s.max +
+      " | Min: " + s.min;
+  });
+}
+</script>
+</body>
+</html>
